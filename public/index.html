@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>나이스평가정보 뉴스 스크래핑</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">
+</head>
+<body>
+    <div id="weather-ticker-container" class="weather-ticker-container">
+        <div id="weather-ticker" class="weather-ticker">
+            <!-- Weather items will be inserted here -->
+        </div>
+    </div>
+    <header class="header">
+        <div class="container">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                <div>
+                    <h1 class="logo">NICE Info News</h1>
+                    <p class="subtitle">나이스평가정보 및 사업영역 관련 최신 뉴스</p>
+                </div>
+                <div id="user-info" class="hidden" style="text-align: right;">
+                    <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(255,255,255,0.6); margin-bottom: 0.5rem;">Logged In As</div>
+                    <div style="font-size: 1.125rem; font-weight: 500; margin-bottom: 0.5rem;"><span id="user-display-name"></span> 님</div>
+                    <button id="logout-btn" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.15); color: white; padding: 0.5rem 1.25rem; font-size: 0.75rem; font-weight: 500; cursor: pointer; transition: all 0.3s var(--transition-smooth); text-transform: uppercase; letter-spacing: 0.05em;">Logout</button>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <script>
+        // Check login status before anything else
+        const user = JSON.parse(localStorage.getItem('nice_user'));
+        if (!user) {
+            location.href = '/auth.html';
+        } else {
+            document.addEventListener('DOMContentLoaded', () => {
+                const userInfo = document.getElementById('user-info');
+                const userDisplayName = document.getElementById('user-display-name');
+                const logoutBtn = document.getElementById('logout-btn');
+                
+                userInfo.classList.remove('hidden');
+                userDisplayName.textContent = user.name;
+                
+                logoutBtn.onclick = () => {
+                    localStorage.removeItem('nice_user');
+                    location.href = '/auth.html';
+                };
+            });
+        }
+    </script>
+    
+    <main class="container">
+        <div class="category-tabs">
+            <button class="tab-btn active" data-category="all" style="--tab-color: #02227a;">전체</button>
+            <button class="tab-btn" data-category="enterprise" style="--tab-color: #11bbd1;">기업/ESG</button>
+            <button class="tab-btn" data-category="credit" style="--tab-color: #5294ff;">개인신용</button>
+            <button class="tab-btn" data-category="mydata" style="--tab-color: #7c70ff;">신사업/마이데이터</button>
+            <button class="tab-btn" data-category="company" style="--tab-color: #ef4444;">기업개황</button>
+            <button class="tab-btn bookmark-tab" data-category="bookmarks" style="--tab-color: #f59e0b;">저장한 뉴스</button>
+        </div>
+
+        <!-- Company Overview Section (Hidden by default) -->
+        <div id="company-section" class="company-section hidden">
+            <div class="search-box">
+                <div style="display: flex; gap: 1rem; align-items: flex-end; margin-bottom: 2rem;">
+                    <div style="flex-grow: 1;">
+                        <label for="corp-code-input" style="display: block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 0.5rem;">회사 고유번호 (8자리)</label>
+                        <input type="text" id="corp-code-input" placeholder="00126380 (나이스평가정보)" maxlength="8">
+                    </div>
+                    <button id="corp-search-btn" class="tool-btn secondary" style="height: 45px; padding: 0 2rem;">조회하기</button>
+                </div>
+            </div>
+            <div id="company-result" class="company-result">
+                <!-- Data will be rendered here -->
+            </div>
+        </div>
+
+        <div id="news-section" class="news-section">
+            <div class="search-and-tools">
+                <div class="search-box">
+                    <input type="text" id="detailed-search" placeholder="뉴스 제목이나 내용에서 검색...">
+                </div>
+                <div class="view-tools">
+                    <button id="view-card-btn" class="tool-btn active">카드형</button>
+                    <button id="view-list-btn" class="tool-btn">리스트형</button>
+                    <button id="export-btn" class="tool-btn secondary">엑셀 다운로드</button>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button id="refresh-btn" class="tool-btn" style="border-radius: 4px; padding: 0.5rem 1rem;">
+                    새로고침
+                </button>
+                <div class="last-updated" id="last-updated">업데이트 중...</div>
+            </div>
+            
+            <div id="loading" class="loading-state hidden">
+                <div class="spinner"></div>
+                <p>데이터를 불러오는 중입니다...</p>
+            </div>
+            
+            <div id="error" class="error-state hidden">
+                <p id="error-message">불러오는데 실패했습니다. 다시 시도해주세요.</p>
+            </div>
+            
+            <div id="news-grid" class="news-grid">
+                <!-- News cards will be inserted here -->
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>

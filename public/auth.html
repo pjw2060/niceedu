@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NICE Info News - Login</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">
+    <style>
+        .auth-container {
+            max-width: 450px;
+            margin: 80px auto;
+            background: white;
+            border: 1px solid var(--border-color);
+            animation: fadeInUp 0.8s var(--transition-smooth) both;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+        .auth-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .auth-tab {
+            flex: 1;
+            padding: 1.25rem;
+            text-align: center;
+            font-size: 0.875rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #fdfdfd;
+        }
+        .auth-tab.active {
+            color: var(--primary);
+            background: white;
+            border-bottom: 2px solid var(--primary);
+        }
+        .auth-content {
+            padding: 3rem;
+        }
+        .auth-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+        .auth-logo {
+            font-size: 2.5rem;
+            font-weight: 500;
+            color: var(--primary);
+            letter-spacing: -0.04em;
+            line-height: 1;
+            margin-bottom: 1rem;
+        }
+        .auth-subtitle {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        .form-group label {
+            display: block;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 0.8rem 0;
+            border: none;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 1rem;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        .form-group input:focus {
+            border-color: var(--primary);
+        }
+        .auth-btn {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 1.25rem;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: background 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .auth-btn:hover {
+            background: var(--primary-dark);
+        }
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-tabs">
+            <div id="tab-login" class="auth-tab active">로그인</div>
+            <div id="tab-signup" class="auth-tab">회원가입</div>
+        </div>
+        
+        <div class="auth-content">
+            <!-- Login Form -->
+            <div id="login-form">
+                <div class="auth-header">
+                    <div class="auth-logo">NICE</div>
+                    <div class="auth-subtitle">Login to Monitoring System</div>
+                </div>
+                <div class="form-group">
+                    <label>사번 (Employee ID)</label>
+                    <input type="text" id="login-emp-id" placeholder="사원번호를 입력하세요">
+                </div>
+                <div class="form-group">
+                    <label>이름 (Name)</label>
+                    <input type="text" id="login-name" placeholder="성함을 입력하세요">
+                </div>
+                <button class="auth-btn" id="login-btn">Sign In</button>
+            </div>
+
+            <!-- Signup Form -->
+            <div id="signup-form" class="hidden">
+                <div class="auth-header">
+                    <div class="auth-logo">NICE</div>
+                    <div class="auth-subtitle">Create New Account</div>
+                </div>
+                <div class="form-group">
+                    <label>사번 (Employee ID)</label>
+                    <input type="text" id="signup-emp-id" placeholder="사원번호를 입력하세요">
+                </div>
+                <div class="form-group">
+                    <label>이름 (Name)</label>
+                    <input type="text" id="signup-name" placeholder="성함을 입력하세요">
+                </div>
+                <div class="form-group">
+                    <label>연락처 (Contact)</label>
+                    <input type="text" id="signup-phone" placeholder="010-0000-0000">
+                </div>
+                <button class="auth-btn" id="signup-btn">Create Account</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Supabase JS Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        let supabaseClient;
+        
+        async function initSupabase() {
+            try {
+                const response = await fetch('/api/config');
+                const config = await response.json();
+                
+                if (config.supabaseUrl && config.supabaseKey) {
+                    supabaseClient = supabase.createClient(config.supabaseUrl, config.supabaseKey);
+                    return true;
+                }
+            } catch (err) {
+                console.error('Failed to load supabase config:', err);
+            }
+            return false;
+        }
+
+        const tabLogin = document.getElementById('tab-login');
+        const tabSignup = document.getElementById('tab-signup');
+        const loginForm = document.getElementById('login-form');
+        const signupForm = document.getElementById('signup-form');
+
+        // Tab Switching Logic
+        tabLogin.onclick = () => {
+            tabLogin.classList.add('active');
+            tabSignup.classList.remove('active');
+            loginForm.classList.remove('hidden');
+            signupForm.classList.add('hidden');
+        };
+
+        tabSignup.onclick = () => {
+            tabSignup.classList.add('active');
+            tabLogin.classList.remove('active');
+            signupForm.classList.remove('hidden');
+            loginForm.classList.add('hidden');
+        };
+
+        // Signup Logic
+        document.getElementById('signup-btn').onclick = async () => {
+            if (!supabaseClient) {
+                const ok = await initSupabase();
+                if (!ok) { alert('설정을 불러오지 못했습니다.'); return; }
+            }
+            
+            const empId = document.getElementById('signup-emp-id').value.trim();
+            const name = document.getElementById('signup-name').value.trim();
+            const phone = document.getElementById('signup-phone').value.trim();
+
+            if (!empId || !name) {
+                alert('사번과 이름을 입력해주세요.');
+                return;
+            }
+
+            const { data, error } = await supabaseClient
+                .from('users')
+                .insert([{ employee_id: empId, name, phone }]);
+
+            if (error) {
+                alert('회원가입 실패: ' + error.message);
+            } else {
+                alert('회원가입이 완료되었습니다. 로그인해 주세요.');
+                tabLogin.click();
+            }
+        };
+
+        // Login Logic
+        document.getElementById('login-btn').onclick = async () => {
+            if (!supabaseClient) {
+                const ok = await initSupabase();
+                if (!ok) { alert('설정을 불러오지 못했습니다.'); return; }
+            }
+
+            const empId = document.getElementById('login-emp-id').value.trim();
+            const name = document.getElementById('login-name').value.trim();
+
+            if (!empId || !name) {
+                alert('사번과 이름을 입력해주세요.');
+                return;
+            }
+
+            const { data, error } = await supabaseClient
+                .from('users')
+                .select('*')
+                .eq('employee_id', empId)
+                .eq('name', name)
+                .single();
+
+            if (error || !data) {
+                alert('로그인 정보가 일치하지 않습니다.');
+            } else {
+                // Save login history
+                await supabaseClient
+                    .from('login_history')
+                    .insert([{ employee_id: empId }]);
+
+                localStorage.setItem('nice_user', JSON.stringify(data));
+                location.href = '/';
+            }
+        };
+        
+        // Initial init
+        initSupabase();
+    </script>
+</body>
+</html>
